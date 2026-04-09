@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cancha Propia — Los Tordos RC</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --azul: #1A2744;
+  --rojo: #B22234;
+  --gold: #D4A017;
+  --cream: #F8F6F1;
+  --dark: #0D1821;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'DM Sans', sans-serif; color: #333; background: var(--cream); overflow-x: hidden; }
+.font-display { font-family: 'Playfair Display', serif; }
+
+/* HERO */
+.hero {
+  background: linear-gradient(135deg, var(--azul) 0%, var(--dark) 40%, var(--azul) 60%, var(--rojo) 100%);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 60px 24px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 40px,
+    rgba(255,255,255,0.01) 40px,
+    rgba(255,255,255,0.01) 80px
+  );
+  animation: drift 20s linear infinite;
+}
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(80px); } }
+.hero-content { position: relative; z-index: 2; max-width: 700px; }
+.hero-badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.1);
+  border: 2px solid rgba(255,255,255,0.2);
+  border-radius: 100px;
+  padding: 8px 24px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.8);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 30px;
+  backdrop-filter: blur(10px);
+}
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(52px, 10vw, 90px);
+  font-weight: 900;
+  color: white;
+  line-height: 1.0;
+  margin-bottom: 20px;
+  letter-spacing: -2px;
+}
+.hero h1 span {
+  display: block;
+  background: linear-gradient(135deg, var(--gold), #F5D565);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  font-size: clamp(18px, 3vw, 24px);
+  color: rgba(255,255,255,0.75);
+  line-height: 1.5;
+  max-width: 550px;
+  margin: 0 auto 40px;
+}
+.hero-tags {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.hero-tag {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 12px;
+  padding: 10px 20px;
+  color: rgba(255,255,255,0.9);
+  font-size: 14px;
+  font-weight: 600;
+  backdrop-filter: blur(5px);
+}
+.hero-age {
+  margin-top: 40px;
+  color: rgba(255,255,255,0.5);
+  font-size: 14px;
+}
+
+/* SECTION */
+section {
+  padding: 80px 24px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.section-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--rojo);
+  margin-bottom: 10px;
+}
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(32px, 5vw, 44px);
+  font-weight: 900;
+  color: var(--azul);
+  line-height: 1.15;
+  margin-bottom: 16px;
+}
+.section-sub {
+  font-size: 17px;
+  color: #666;
+  line-height: 1.6;
+  max-width: 600px;
+}
+
+/* 4 PILLARS */
+.pillars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin-top: 40px;
+}
+.pillar {
+  background: white;
+  border-radius: 20px;
+  padding: 32px 24px;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+.pillar:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+}
+.pillar::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 4px;
+}
+.pillar:nth-child(1)::after { background: var(--azul); }
+.pillar:nth-child(2)::after { background: var(--rojo); }
+.pillar:nth-child(3)::after { background: var(--gold); }
+.pillar:nth-child(4)::after { background: var(--azul); }
+.pillar-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+.pillar h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--azul);
+  margin-bottom: 8px;
+}
+.pillar p {
+  font-size: 14px;
+  color: #888;
+  line-height: 1.5;
+}
+
+/* HOW IT WORKS */
+.steps {
+  margin-top: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.step {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  position: relative;
+}
+.step-line {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+.step-num {
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 900;
+  color: white;
+  flex-shrink: 0;
+}
+.step-connector {
+  width: 3px;
+  flex: 1;
+  min-height: 30px;
+  background: #e0e0e0;
+  border-radius: 2px;
+}
+.step-content {
+  padding-bottom: 32px;
+}
+.step-content h4 {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--azul);
+  margin-bottom: 4px;
+}
+.step-content p {
+  font-size: 15px;
+  color: #777;
+  line-height: 1.5;
+}
+.step-content .tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 8px;
+  margin-top: 6px;
+}
+
+/* MONEY SECTION */
+.money-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-top: 30px;
+}
+.money-card {
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+.money-pct {
+  font-size: 13px;
+  font-weight: 700;
+  color: #aaa;
+  margin-bottom: 4px;
+}
+.money-mult {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 900;
+  margin-bottom: 2px;
+}
+.money-label {
+  font-size: 12px;
+  color: #999;
+}
+
+/* VALUES */
+.values-section {
+  background: var(--azul);
+  padding: 80px 24px;
+  margin: 0;
+  max-width: 100%;
+}
+.values-inner {
+  max-width: 900px;
+  margin: 0 auto;
+}
+.values-section .section-label { color: var(--gold); }
+.values-section .section-title { color: white; }
+.values-section .section-sub { color: rgba(255,255,255,0.6); }
+.values-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+  margin-top: 40px;
+}
+.value-card {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px;
+  padding: 24px;
+  backdrop-filter: blur(5px);
+}
+.value-card .icon { font-size: 28px; margin-bottom: 10px; }
+.value-card h4 {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  font-weight: 800;
+  color: white;
+  margin-bottom: 6px;
+}
+.value-card p {
+  font-size: 13px;
+  color: rgba(255,255,255,0.55);
+  line-height: 1.5;
+}
+
+/* CTA */
+.cta {
+  text-align: center;
+  padding: 80px 24px;
+  max-width: 700px;
+  margin: 0 auto;
+}
+.cta-emoji { font-size: 60px; margin-bottom: 16px; }
+.cta h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(28px, 5vw, 40px);
+  font-weight: 900;
+  color: var(--azul);
+  margin-bottom: 12px;
+}
+.cta p {
+  font-size: 17px;
+  color: #888;
+  line-height: 1.6;
+  margin-bottom: 30px;
+}
+.cta-btn {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--azul), var(--rojo));
+  color: white;
+  padding: 16px 40px;
+  border-radius: 16px;
+  font-size: 18px;
+  font-weight: 800;
+  text-decoration: none;
+  font-family: 'DM Sans', sans-serif;
+  box-shadow: 0 6px 24px rgba(26,39,68,0.3);
+  transition: transform 0.2s;
+}
+.cta-btn:hover { transform: scale(1.03); }
+
+/* FOOTER */
+footer {
+  text-align: center;
+  padding: 40px 24px;
+  background: var(--dark);
+  color: rgba(255,255,255,0.4);
+  font-size: 13px;
+}
+footer strong { color: rgba(255,255,255,0.7); }
+
+@media (max-width: 600px) {
+  .hero { padding: 40px 20px; }
+  section { padding: 50px 20px; }
+  .pillars { grid-template-columns: 1fr 1fr; }
+  .money-grid { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">Los Tordos Rugby Club</div>
+    <h1>Cancha<span>Propia</span></h1>
+    <p class="hero-sub">Que aprendan a jugar su propio partido.<br>Un sistema para que tus hijos se organicen, colaboren en casa y manejen su plata.</p>
+    <div class="hero-tags">
+      <div class="hero-tag">📋 Organización</div>
+      <div class="hero-tag">🏠 Responsabilidad</div>
+      <div class="hero-tag">💰 Educación financiera</div>
+      <div class="hero-tag">📚 Estudio</div>
+    </div>
+    <p class="hero-age">Para chicos de 7 a 14 años · Diseñado por familias del club</p>
+  </div>
+</div>
+
+<!-- 4 PILARES -->
+<section>
+  <div class="section-label">Los 4 pilares</div>
+  <h2 class="section-title">No es una app de tareas.<br>Es un sistema de vida.</h2>
+  <p class="section-sub">Cancha Propia trabaja cuatro dimensiones que los preparan para la vida adulta, empezando hoy.</p>
+
+  <div class="pillars">
+    <div class="pillar">
+      <div class="pillar-icon">⏰</div>
+      <h3>Organización Personal</h3>
+      <p>Rutina matutina, nocturna, preparación del día siguiente. Se levantan solos, se visten, preparan su mochila. Sin que nadie les diga.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-icon">🏠</div>
+      <h3>Colaboración en Casa</h3>
+      <p>Levantar la mesa, hacerse la merienda, ordenar su pieza, preparar su bolso de deporte. Tareas reales que reducen la carga familiar.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-icon">💰</div>
+      <h3>Educación Financiera</h3>
+      <p>Billetera propia con plata real. Ganan según su esfuerzo, deciden en qué gastar, aprenden a ahorrar para lo que quieren.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-icon">📚</div>
+      <h3>Hábito de Estudio</h3>
+      <p>Calendario de exámenes, registro de horas de estudio, y un sistema donde las buenas notas tienen recompensa concreta.</p>
+    </div>
+  </div>
+</section>
+
+<!-- COMO FUNCIONA -->
+<section>
+  <div class="section-label">Cómo funciona</div>
+  <h2 class="section-title">5 minutos el domingo.<br>Toda la semana resuelta.</h2>
+  <p class="section-sub">El sistema se activa cuando <strong>ellos</strong> vienen a pedirlo. Si no vienen, no hay puntos, no hay plata. El motor son ellos.</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-line">
+        <div class="step-num" style="background:var(--azul)">1</div>
+        <div class="step-connector"></div>
+      </div>
+      <div class="step-content">
+        <h4>Ellos activan su semana</h4>
+        <p>El domingo a la tarde, tu hijo viene a pedirte armar la semana juntos. Si no viene, no se activa. Sin activar → sin billetera.</p>
+        <span class="tag" style="background:#E1EAF5;color:var(--azul)">El ownership es de ellos</span>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-line">
+        <div class="step-num" style="background:var(--rojo)">2</div>
+        <div class="step-connector"></div>
+      </div>
+      <div class="step-content">
+        <h4>Checklist diario personalizado</h4>
+        <p>Cada día tiene sus tareas según la agenda: días de entrenamiento tienen tareas de deporte, viernes incluye preparar bolso de partido, el sábado es día de partido. Todo adaptado a su rutina real.</p>
+        <span class="tag" style="background:#FCE4EC;color:var(--rojo)">Cada tarea suma puntos</span>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-line">
+        <div class="step-num" style="background:var(--gold)">3</div>
+        <div class="step-connector"></div>
+      </div>
+      <div class="step-content">
+        <h4>Puntos → Plata real</h4>
+        <p>Al final de la semana se calcula el porcentaje de cumplimiento y se deposita en su billetera digital. Más esfuerzo = más plata. Pueden gastar o ahorrar para algo grande.</p>
+        <span class="tag" style="background:#FFF8E1;color:#8B7000">Día perfecto = bonus extra</span>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-line">
+        <div class="step-num" style="background:var(--azul)">4</div>
+        <div class="step-connector"></div>
+      </div>
+      <div class="step-content">
+        <h4>Multas y canjeos</h4>
+        <p>Contestaron mal, mintieron, pantalla sin permiso → multa que se descuenta. Pero si sacan un 9 o 10 en un examen, pueden canjear la nota para borrar multas. El esfuerzo académico tiene valor.</p>
+        <span class="tag" style="background:#F3E5F5;color:#6A1B9A">Las notas no dan plata, borran multas</span>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-line">
+        <div class="step-num" style="background:var(--rojo)">5</div>
+        <div class="step-connector" style="background:transparent"></div>
+      </div>
+      <div class="step-content">
+        <h4>Dos perfiles: chicos y papás</h4>
+        <p>Los chicos ven su checklist y billetera en modo lectura. Los papás manejan todo desde el panel de control con PIN: activar, depositar, multar, editar, ver progreso mensual.</p>
+        <span class="tag" style="background:#E8F5E9;color:#2E7D32">Ellos ejecutan, vos supervisás</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PLATA -->
+<section>
+  <div class="section-label">Educación financiera real</div>
+  <h2 class="section-title">Tu esfuerzo tiene precio.<br>Y tu plata tiene fin.</h2>
+  <p class="section-sub">La mensualidad se calcula por porcentaje de cumplimiento semanal. No es todo o nada — es proporcional al esfuerzo.</p>
+
+  <div class="money-grid">
+    <div class="money-card">
+      <div class="money-pct">0–39%</div>
+      <div class="money-mult" style="color:#ccc">0.25x</div>
+      <div class="money-label">Mínimo</div>
+    </div>
+    <div class="money-card">
+      <div class="money-pct">40–59%</div>
+      <div class="money-mult" style="color:#999">0.5x</div>
+      <div class="money-label">Base</div>
+    </div>
+    <div class="money-card">
+      <div class="money-pct">60–79%</div>
+      <div class="money-mult" style="color:var(--azul)">0.75x</div>
+      <div class="money-label">Bien</div>
+    </div>
+    <div class="money-card" style="border:2px solid var(--gold)">
+      <div class="money-pct">80–94%</div>
+      <div class="money-mult" style="color:var(--gold)">1.0x</div>
+      <div class="money-label">⭐ Target</div>
+    </div>
+    <div class="money-card" style="background:var(--azul)">
+      <div class="money-pct" style="color:rgba(255,255,255,0.5)">95–100%</div>
+      <div class="money-mult" style="color:var(--gold)">1.5x</div>
+      <div class="money-label" style="color:rgba(255,255,255,0.6)">🏆 Excelencia</div>
+    </div>
+  </div>
+
+  <div style="margin-top:30px;background:white;border-radius:16px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,0.04)">
+    <div style="display:flex;gap:20px;flex-wrap:wrap">
+      <div style="flex:1;min-width:200px">
+        <div style="font-size:14px;font-weight:700;color:var(--azul);margin-bottom:6px">💡 Lo que aprenden</div>
+        <p style="font-size:14px;color:#777;line-height:1.6">La plata se gana, no se regala. Si se les acaba, se les acaba. Si quieren algo grande, ahorran. No hay adelantos. Consecuencias reales, decisiones reales.</p>
+      </div>
+      <div style="flex:1;min-width:200px">
+        <div style="font-size:14px;font-weight:700;color:var(--rojo);margin-bottom:6px">🎯 Meta de ahorro</div>
+        <p style="font-size:14px;color:#777;line-height:1.6">Pueden fijar una meta (joystick, zapatillas, juego) y ver la barra de progreso. Les enseña planificación financiera desde los 8 años.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VALUES -->
+<div class="values-section">
+  <div class="values-inner">
+    <div class="section-label">Filosofía</div>
+    <h2 class="section-title">Las reglas que hacen<br>que funcione.</h2>
+    <p class="section-sub">No es un sistema de castigo. Es un sistema de crecimiento.</p>
+
+    <div class="values-grid">
+      <div class="value-card">
+        <div class="icon">🚫</div>
+        <h4>Regla de No Rescate</h4>
+        <p>Si no preparó el bolso, va sin bolso. La consecuencia natural enseña más que cualquier sermón.</p>
+      </div>
+      <div class="value-card">
+        <div class="icon">🎯</div>
+        <h4>Consistencia > Perfección</h4>
+        <p>5 de 6 tareas está perfecto. No es para castigar, es para crear hábito. Los primeros 10 días son los más duros.</p>
+      </div>
+      <div class="value-card">
+        <div class="icon">🤝</div>
+        <h4>Equipo, no Vigilancia</h4>
+        <p>La pregunta no es "¿preparaste la mochila?" sino "¿necesitás algo para mañana?". El ownership es de ellos.</p>
+      </div>
+      <div class="value-card">
+        <div class="icon">💊</div>
+        <h4>Salud es Innegociable</h4>
+        <p>Si toman medicación, esa tarea se recuerda siempre. El sistema tiene excepciones donde la salud manda.</p>
+      </div>
+      <div class="value-card">
+        <div class="icon">📈</div>
+        <h4>Escalar cada 2 meses</h4>
+        <p>Cuando un bloque está automatizado, se suma algo nuevo. A los 12 pueden cocinar. A los 14, manejar su agenda.</p>
+      </div>
+      <div class="value-card">
+        <div class="icon">👨‍👩‍👧‍👦</div>
+        <h4>Frente unido</h4>
+        <p>Papá y mamá tienen que estar alineados. Si uno rescata y el otro no, el sistema se cae. La charla previa es el 80% del éxito.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta">
+  <div class="cta-emoji">🏉🏑</div>
+  <h2>¿Lo armamos para tu familia?</h2>
+  <p>Cancha Propia nació en Los Tordos pero funciona para cualquier familia con chicos de 7 a 14 años. Se configura en 10 minutos con las rutinas y deportes de tus hijos.</p>
+  <a href="/" class="cta-btn">Quiero Cancha Propia para mis hijos</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>Cancha Propia · Creado por familias de <strong>Los Tordos Rugby Club</strong> · Mendoza, Argentina</p>
+  <p style="margin-top:8px;font-size:11px;opacity:0.6">Organización · Responsabilidad · Educación Financiera · Estudio</p>
+</footer>
+
+</body>
+</html>

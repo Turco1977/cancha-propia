@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Cancha Propia — Configurá tu equipo</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*{margin:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:linear-gradient(160deg,#f8f6f1 0%,#ede9e2 100%);min-height:100vh}
+input,select,textarea{font-family:'DM Sans',sans-serif}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect}=React;
+
+const C={azul:"#1A2744",rojo:"#B22234",gold:"#D4A017",green:"#2E7D32",cream:"#F8F6F1"};
+const RANGOS=[
+  {min:0,max:39,m:0.25,l:"Debutante",e:"🟢"},
+  {min:40,max:59,m:0.5,l:"Suplente",e:"🔵"},
+  {min:60,max:79,m:0.75,l:"Titular",e:"🟡"},
+  {min:80,max:94,m:1.0,l:"Capitán",e:"🔴"},
+  {min:95,max:100,m:1.5,l:"Leyenda del club",e:"⭐"},
+];
+
+const SPORTS=[
+  {id:"rugby",label:"Rugby",emoji:"🏉"},
+  {id:"hockey",label:"Hockey",emoji:"🏑"},
+  {id:"futbol",label:"Fútbol",emoji:"⚽"},
+  {id:"basquet",label:"Básquet",emoji:"🏀"},
+  {id:"tenis",label:"Tenis",emoji:"🎾"},
+  {id:"natacion",label:"Natación",emoji:"🏊"},
+  {id:"voley",label:"Vóley",emoji:"🏐"},
+  {id:"otro",label:"Otro",emoji:"🏅"},
+  {id:"ninguno",label:"No hace deporte",emoji:"—"},
+];
+
+const DIAS=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+const DIAS_S=["Lun","Mar","Mié","Jue","Vie","Sáb"];
+
+const COLORES_HIJOS=[
+  {color:"#1A2744",light:"#E1EAF5",label:"Azul"},
+  {color:"#B22234",light:"#FCE4EC",label:"Rojo"},
+  {color:"#2E7D32",light:"#E8F5E9",label:"Verde"},
+  {color:"#6A1B9A",light:"#F3E5F5",label:"Violeta"},
+  {color:"#E65100",light:"#FFF3E0",label:"Naranja"},
+];
+
+// BASE MISSIONS by category
+const BASE_MISSIONS={
+  manana:[
+    {id:"m1",t:"Levantarse con alarma (solo/a)",e:"⏰",on:true},
+    {id:"m2",t:"Tender la cama",e:"🛏️",on:true},
+    {id:"m3",t:"Cambiarse solo/a",e:"👔",on:true},
+    {id:"m4",t:"Desayunar",e:"🥣",on:true},
+    {id:"m5",t:"Levantar la mesa del desayuno",e:"🍽️",on:true},
+    {id:"m6",t:"Lavarse los dientes",e:"🪥",on:true},
+    {id:"m7",t:"Mochila lista y en la puerta",e:"🎒",on:true},
+  ],
+  postcole:[
+    {id:"p1",t:"Vaciar lunchera: tirar basura, dejar en cocina",e:"🍱",on:true},
+    {id:"p2",t:"Cambiarse la ropa del colegio",e:"👕",on:true},
+    {id:"p3",t:"Guardar uniforme (no tirar en cualquier lado)",e:"🪝",on:true},
+    {id:"p4",t:"Hacerse la merienda",e:"🥪",on:true},
+  ],
+  deporte:[
+    {id:"d1",t:"Preparar bolso de deporte",e:"🎽",on:true},
+    {id:"d2",t:"Botella de agua llena",e:"💧",on:true},
+    {id:"d3",t:"Bañarse después de entrenar",e:"🚿",on:true},
+    {id:"d4",t:"Ropa sucia al canasto",e:"🧺",on:true},
+    {id:"d5",t:"Limpiar equipo si está sucio",e:"🧹",on:true},
+  ],
+  noche:[
+    {id:"n1",t:"Preparar mochila del día siguiente",e:"🎒",on:true},
+    {id:"n2",t:"Dejar uniforme listo",e:"👔",on:true},
+    {id:"n3",t:"Lavarse los dientes",e:"🪥",on:true},
+  ],
+  casa:[
+    {id:"c1",t:"Poner la mesa",e:"🍽️",on:true},
+    {id:"c2",t:"Levantar la mesa",e:"🍽️",on:true},
+    {id:"c3",t:"Ordenar su pieza",e:"🧹",on:false},
+    {id:"c4",t:"Guardar su ropa limpia",e:"🗄️",on:false},
+    {id:"c5",t:"Sacar la basura de su pieza",e:"🗑️",on:false},
+  ],
+  desafios:[
+    {id:"x1",t:"Aprender a preparar un desayuno",e:"🍳",on:false},
+    {id:"x2",t:"Cocinar una comida simple",e:"🍝",on:false},
+    {id:"x3",t:"Hacer una torta o postre",e:"🎂",on:false},
+    {id:"x4",t:"Hacer un asado (con supervisión)",e:"🔥",on:false},
+    {id:"x5",t:"Cortar el pasto",e:"🌱",on:false},
+    {id:"x6",t:"Lavar el auto",e:"🚗",on:false},
+    {id:"x7",t:"Regar las plantas",e:"🌿",on:false},
+    {id:"x8",t:"Ayudar con las compras del super",e:"🛒",on:false},
+    {id:"x9",t:"Tender la ropa lavada",e:"👕",on:false},
+    {id:"x10",t:"Barrer o pasar el trapo",e:"🧹",on:false},
+  ],
+};
+
+const S={
+  card:{background:"white",borderRadius:18,padding:24,marginBottom:16,boxShadow:"0 2px 12px rgba(0,0,0,0.05)"},
+  inp:{width:"100%",padding:"14px 16px",borderRadius:12,border:"2px solid #eee",fontSize:16,boxSizing:"border-box",fontFamily:"'DM Sans',sans-serif"},
+  btn:(bg)=>({width:"100%",padding:"16px",borderRadius:14,border:"none",background:bg||C.azul,color:"white",fontWeight:800,fontSize:17,cursor:"pointer",fontFamily:"'DM Sans',sans-serif",boxShadow:`0 4px 12px ${bg||C.azul}40`}),
+  btnSec:{width:"100%",padding:"14px",borderRadius:14,border:"2px solid #eee",background:"white",color:"#888",fontWeight:600,fontSize:15,cursor:"pointer",fontFamily:"'DM Sans',sans-serif"},
+  h2:{fontFamily:"'Playfair Display',serif",fontSize:28,fontWeight:900,color:C.azul,margin:"0 0 8px",lineHeight:1.2},
+  h3:{fontFamily:"'Playfair Display',serif",fontSize:20,fontWeight:800,color:C.azul,margin:"0 0 6px"},
+  sub:{fontSize:15,color:"#888",lineHeight:1.5,margin:"0 0 20px"},
+};
+
+function ProgressBar({step,total}){
+  return(<div style={{display:"flex",gap:4,marginBottom:24}}>
+    {Array.from({length:total}).map((_,i)=>(
+      <div key={i} style={{flex:1,height:4,borderRadius:2,background:i<=step?C.azul:"#ddd",transition:"background 0.3s"}}/>
+    ))}
+  </div>);
+}
+
+function MissionToggle({mission,onChange}){
+  return(
+    <div onClick={()=>onChange(!mission.on)} style={{display:"flex",alignItems:"center",gap:10,padding:"12px 14px",marginBottom:4,borderRadius:12,background:mission.on?`${C.azul}08`:"#fafafa",border:mission.on?`2px solid ${C.azul}25`:"2px solid #eee",cursor:"pointer",userSelect:"none"}}>
+      <div style={{width:24,height:24,borderRadius:7,border:mission.on?`2px solid ${C.azul}`:"2px solid #ccc",background:mission.on?C.azul:"white",display:"flex",alignItems:"center",justifyContent:"center",color:"white",fontSize:13,fontWeight:700,flexShrink:0}}>{mission.on?"✓":""}</div>
+      <span style={{fontSize:18,flexShrink:0}}>{mission.e}</span>
+      <span style={{fontSize:15,color:mission.on?"#333":"#999"}}>{mission.t}</span>
+    </div>
+  );
+}
+
+function App(){
+  const [step,setStep]=useState(0);
+  const [config,setConfig]=useState({
+    parentName:"",
+    hasPartner:null,
+    partnerName:"",
+    pin:"",
+    familyName:"",
+    kids:[],
+    weeklyBase:15000,
+  });
+  const [currentKid,setCurrentKid]=useState(0);
+  const [customMission,setCustomMission]=useState("");
+  const [customCategory,setCustomCategory]=useState("casa");
+  const [done,setDone]=useState(false);
+
+  const totalSteps=7;
+
+  function updateConfig(key,val){setConfig(p=>({...p,[key]:val}));}
+  function addKid(){
+    setConfig(p=>({...p,kids:[...p.kids,{
+      name:"",age:"",sport:"",sportEmoji:"",trainDays:[],
+      color:COLORES_HIJOS[p.kids.length%COLORES_HIJOS.length].color,
+      colorLight:COLORES_HIJOS[p.kids.length%COLORES_HIJOS.length].light,
+      missions:JSON.parse(JSON.stringify(BASE_MISSIONS)),
+      medication:"",
+    }]}));
+  }
+  function updateKid(idx,key,val){
+    setConfig(p=>{const kids=[...p.kids];kids[idx]={...kids[idx],[key]:val};return{...p,kids};});
+  }
+  function toggleTrainDay(kidIdx,dayIdx){
+    setConfig(p=>{
+      const kids=[...p.kids];
+      const days=[...kids[kidIdx].trainDays];
+      const i=days.indexOf(dayIdx);
+      if(i>=0)days.splice(i,1);else days.push(dayIdx);
+      kids[kidIdx]={...kids[kidIdx],trainDays:days};
+      return{...p,kids};
+    });
+  }
+  function toggleMission(kidIdx,cat,missionId){
+    setConfig(p=>{
+      const kids=[...p.kids];
+      const missions={...kids[kidIdx].missions};
+      missions[cat]=missions[cat].map(m=>m.id===missionId?{...m,on:!m.on}:m);
+      kids[kidIdx]={...kids[kidIdx],missions};
+      return{...p,kids};
+    });
+  }
+  function addCustomMission(kidIdx,cat){
+    if(!customMission.trim())return;
+    setConfig(p=>{
+      const kids=[...p.kids];
+      const missions={...kids[kidIdx].missions};
+      missions[cat]=[...missions[cat],{id:`custom-${Date.now()}`,t:customMission.trim(),e:"✨",on:true}];
+      kids[kidIdx]={...kids[kidIdx],missions};
+      return{...p,kids};
+    });
+    setCustomMission("");
+  }
+  function finish(){
+    localStorage.setItem("cancha-propia-config",JSON.stringify(config));
+    setDone(true);
+  }
+
+  if(done){
+    const totalMissions=config.kids.reduce((s,k)=>{
+      return s+Object.values(k.missions).reduce((s2,arr)=>s2+arr.filter(m=>m.on).length,0);
+    },0);
+    return(
+      <div style={{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
+        <div style={{...S.card,maxWidth:480,textAlign:"center",padding:40}}>
+          <div style={{fontSize:70,marginBottom:16}}>🏆</div>
+          <h1 style={{...S.h2,fontSize:32,marginBottom:8}}>¡Equipo armado!</h1>
+          <p style={{...S.sub,marginBottom:24}}>
+            La familia <strong>{config.familyName||config.parentName}</strong> ya tiene Cancha Propia configurada.
+          </p>
+          <div style={{display:"flex",gap:12,marginBottom:24,justifyContent:"center",flexWrap:"wrap"}}>
+            {config.kids.map((k,i)=>(
+              <div key={i} style={{background:k.colorLight,borderRadius:14,padding:"14px 20px",textAlign:"center"}}>
+                <div style={{fontSize:28}}>{k.sportEmoji||"⭐"}</div>
+                <div style={{fontWeight:700,fontSize:16,color:k.color}}>{k.name}</div>
+                <div style={{fontSize:12,color:"#999"}}>{k.age} años</div>
+              </div>
+            ))}
+          </div>
+          <div style={{display:"flex",gap:10,marginBottom:20}}>
+            <div style={{flex:1,background:"#f8f8f8",borderRadius:12,padding:14}}>
+              <div style={{fontSize:24,fontWeight:900,color:C.azul,fontFamily:"'Playfair Display',serif"}}>{config.kids.length}</div>
+              <div style={{fontSize:12,color:"#999"}}>jugadores</div>
+            </div>
+            <div style={{flex:1,background:"#f8f8f8",borderRadius:12,padding:14}}>
+              <div style={{fontSize:24,fontWeight:900,color:C.rojo,fontFamily:"'Playfair Display',serif"}}>{totalMissions}</div>
+              <div style={{fontSize:12,color:"#999"}}>misiones activas</div>
+            </div>
+            <div style={{flex:1,background:"#f8f8f8",borderRadius:12,padding:14}}>
+              <div style={{fontSize:24,fontWeight:900,color:C.gold,fontFamily:"'Playfair Display',serif"}}>$</div>
+              <div style={{fontSize:12,color:"#999"}}>billetera lista</div>
+            </div>
+          </div>
+          <div style={{background:C.azul,borderRadius:14,padding:20,color:"white",marginBottom:16}}>
+            <div style={{fontSize:13,opacity:0.7}}>PIN de acceso papás</div>
+            <div style={{fontSize:32,fontWeight:900,fontFamily:"'Playfair Display',serif",letterSpacing:8,marginTop:4}}>{config.pin||"1961"}</div>
+          </div>
+          <button onClick={()=>window.location.href="app.html"} style={S.btn(C.azul)}>
+            🚀 Arrancar Cancha Propia
+          </button>
+          <div style={{marginTop:12}}>
+            <button onClick={()=>{setDone(false);setStep(0);}} style={S.btnSec}>↩️ Volver a configurar</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return(
+    <div style={{minHeight:"100vh",fontFamily:"'DM Sans',sans-serif"}}>
+      {/* HEADER */}
+      <div style={{background:`linear-gradient(135deg,${C.azul} 0%,${C.azul} 50%,${C.rojo} 50%,${C.rojo} 100%)`,padding:"24px 20px 18px",color:"white",textAlign:"center"}}>
+        <h1 style={{margin:0,fontFamily:"'Playfair Display',serif",fontSize:22,fontWeight:900,textShadow:"0 1px 3px rgba(0,0,0,0.3)"}}>Cancha Propia</h1>
+        <p style={{margin:"4px 0 0",fontSize:13,opacity:0.8}}>Configurá el equipo de tu familia</p>
+      </div>
+
+      <div style={{maxWidth:520,margin:"0 auto",padding:"20px 16px"}}>
+        <ProgressBar step={step} total={totalSteps}/>
+
+        {/* ═══ STEP 0: BIENVENIDA ═══ */}
+        {step===0&&(
+          <div style={S.card}>
+            <div style={{textAlign:"center",marginBottom:20}}>
+              <div style={{fontSize:60,marginBottom:12}}>👋</div>
+              <h2 style={S.h2}>¡Bienvenido!</h2>
+              <p style={S.sub}>Vamos a armar el sistema de misiones para tu familia. Son 5 minutos y queda todo configurado.</p>
+            </div>
+            <div style={{background:`${C.azul}08`,borderRadius:14,padding:18,marginBottom:20}}>
+              <div style={{fontSize:14,fontWeight:700,color:C.azul,marginBottom:8}}>¿Qué es Cancha Propia?</div>
+              <div style={{fontSize:14,color:"#666",lineHeight:1.7}}>
+                Un sistema donde tus hijos tienen <strong>misiones diarias</strong> (no tareas), ganan <strong>experiencia</strong> según su esfuerzo, cobran un <strong>premio semanal</strong> que aprenden a administrar, y van subiendo de <strong>rango</strong> como en un deporte: de Debutante a Leyenda del Club.
+              </div>
+            </div>
+            <div style={{display:"flex",flexWrap:"wrap",gap:8,marginBottom:20}}>
+              {RANGOS.map((r,i)=>(
+                <div key={i} style={{background:"#f8f8f8",borderRadius:10,padding:"8px 14px",fontSize:13,fontWeight:600,color:C.azul}}>
+                  {r.e} {r.l}
+                </div>
+              ))}
+            </div>
+            <button onClick={()=>setStep(1)} style={S.btn(C.azul)}>Arrancar →</button>
+          </div>
+        )}
+
+        {/* ═══ STEP 1: DATOS PADRES ═══ */}
+        {step===1&&(
+          <div style={S.card}>
+            <h2 style={S.h2}>Los entrenadores</h2>
+            <p style={S.sub}>Ustedes son los DT del equipo familiar.</p>
+
+            <div style={{marginBottom:14}}>
+              <label style={{fontSize:13,fontWeight:600,color:"#555",marginBottom:4,display:"block"}}>¿Cómo te llamás?</label>
+              <input value={config.parentName} onChange={e=>updateConfig("parentName",e.target.value)} placeholder="Tu nombre" style={S.inp}/>
+            </div>
+
+            <div style={{marginBottom:14}}>
+              <label style={{fontSize:13,fontWeight:600,color:"#555",marginBottom:8,display:"block"}}>¿Tenés pareja en la crianza?</label>
+              <div style={{display:"flex",gap:8}}>
+                {[{v:true,l:"Sí, somos dos"},{v:false,l:"Soy solo/a"}].map(o=>(
+                  <button key={String(o.v)} onClick={()=>updateConfig("hasPartner",o.v)} style={{flex:1,padding:"12px",borderRadius:12,border:config.hasPartner===o.v?`3px solid ${C.azul}`:"3px solid #eee",background:config.hasPartner===o.v?`${C.azul}08`:"white",fontWeight:600,fontSize:14,cursor:"pointer",color:config.hasPartner===o.v?C.azul:"#888",fontFamily:"'DM Sans',sans-serif"}}>{o.l}</button>
+                ))}
+              </div>
+            </div>
+
+            {config.hasPartner===true&&(
+              <div style={{marginBottom:14}}>
+                <label style={{fontSize:13,fontWeight:600,color:"#555",marginBottom:4,display:"block"}}>¿Cómo se llama tu pareja?</label>
+                <input value={config.partnerName} onChange={e=>updateConfig("partnerName",e.target.value)} placeholder="Nombre de tu pareja" style={S.inp}/>
+              </div>
+            )}
+
+            <div style={{marginBottom:14}}>
+              <label style={{fontSize:13,fontWeight:600,color:"#555",marginBottom:4,display:"block"}}>Nombre de la familia (para la app)</label>
+              <input value={config.familyName} onChange={e=>updateConfig("familyName",e.target.value)} placeholder="Ej: González, Los López..." style={S.inp}/>
+            </div>
+
+            <div style={{marginBottom:20}}>
+              <label style={{fontSize:13,fontWeight:600,color:"#555",marginBottom:4,display:"block"}}>PIN de acceso para papás (4 dígitos)</label>
+              <input type="number" maxLength={4} value={config.pin} onChange={e=>updateConfig("pin",e.target.value.slice(0,4))} placeholder="Ej: 1234" style={{...S.inp,textAlign:"center",fontSize:24,letterSpacing:8,maxWidth:200}}/>
+            </div>
+
+            <div style={{display:"flex",gap:8}}>
+              <button onClick={()=>setStep(0)} style={S.btnSec}>← Atrás</button>
+              <button onClick={()=>{if(config.parentName.trim())setStep(2);}} style={S.btn(C.azul)}>Siguiente →</button>
+            </div>
+          </div>
+        )}
+
+        {/* ═══ STEP 2: CUANTOS HIJOS ═══ */}
+        {step===2&&(
+          <div style={S.card}>
+            <h2 style={S.h2}>¿Cuántos jugadores tiene el equipo?</h2>
+            <p style={S.sub}>Cada hijo tiene su perfil, sus misiones y su billetera.</p>
+
+            <div style={{display:"flex",gap:10,marginBottom:20}}>
+              {[1,2,3,4].map(n=>(
+                <button key={n} onClick={()=>{
+                  const current=config.kids.length;
+                  if(n>current){
+                    const newKids=[...config.kids];
+                    for(let i=current;i<n;i++){
+                      newKids.push({name:"",age:"",sport:"",sportEmoji:"",trainDays:[],
+                        color:COLORES_HIJOS[i%COLORES_HIJOS.length].color,
+                        colorLight:COLORES_HIJOS[i%COLORES_HIJOS.length].light,
+                        missions:JSON.parse(JSON.stringify(BASE_MISSIONS)),medication:""});
+                    }
+                    updateConfig("kids",newKids);
+                  } else {
+                    updateConfig("kids",config.kids.slice(0,n));
+                  }
+                }} style={{
+                  flex:1,padding:"20px 10px",borderRadius:16,
+                  border:config.kids.length===n?`3px solid ${C.azul}`:"3px solid #eee",
+                  background:config.kids.length===n?`${C.azul}08`:"white",
+                  cursor:"pointer",textAlign:"center",
+                }}>
+                  <div style={{fontSize:32,fontWeight:900,color:config.kids.length===n?C.azul:"#ccc",fontFamily:"'Playfair Display',serif"}}>{n}</div>
+                  <div style={{fontSize:12,color:config.kids.length===n?C.azul:"#aaa",fontWeight:600}}>{n===1?"hijo":"hijos"}</div>
+                </button>
+              ))}
+            </div>
+
+            <div style={{display:"flex",gap:8}}>
+              <button onClick={()=>setStep(1)} style={S.btnSec}>← Atrás</button>
+              <button onClick={()=>{if(config.kids.length>0){setCurrentKid(0);setStep(3);}}} style={S.btn(C.azul)}>Siguiente →</button>
+            </div>
+          </div>
+        )}
+
+        {/* ═══ STEP 3: DATOS DE CADA HIJO ═══ */}
+        {step===3&&config.kids[currentKid]&&(
+          <div style={S.card}>
+            <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4}}>
+              <div style={{width:32,height:32,borderRadius:10,background:config.kids[currentKid].color,display:"flex",alignItems:"center",justifyContent:"center",color:"white",fontWeight:800,fontSize:14,fontFamily:"'Playfair Display',serif"}}>{currentKid+1}</div>
+              <h2 style={{...S.h2,margin:0}}>Jugador {currentKid+1}{config.kids.length>1?` de ${config.kids.length}`:""}</h2>
+            </div>
+            <p style={S.sub}>Contanos de tu hijo/a</p>
+
+            <div style={{marginBottom:14}}>
+              <label style={{fontSize:13,fontWeight:600,color:"#555",marginBottom:4,display:"block"}}>Nombre</label>
+              <input value={config.kids[currentKid].name} onChange={e=>updateKid(currentKid,"name",e.target.value)} placeholder="¿Cómo se llama?" style={S.inp}/>
+            </div>
+            <div style={{marginBottom:14}}>
+              <label style={{fontSize:13,fontWeight:600,color:"#555",marginBottom:4,display:"block"}}>Edad</label>
+              <input type="number" value={config.kids[currentKid].age} onChange={e=>updateKid(currentKid,"age",e.target.value)} placeholder="Años" style={{...S.inp,maxWidth:120}}/>
+            </div>
+            <div style={{marginBottom:14}}>
+              <label style={{fontSize:13,fontWeight:600,color:"#555",marginBottom:8,display:"block"}}>¿Qué deporte hace?</label>
+              <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
+                {SPORTS.map(s=>(
+                  <button key={s.id} onClick={()=>{updateKid(currentKid,"sport",s.id);updateKid(currentKid,"sportEmoji",s.emoji);}} style={{
+                    padding:"10px 14px",borderRadius:12,
+                    border:config.kids[currentKid].sport===s.id?`3px solid ${config.kids[currentKid].color}`:"2px solid #eee",
+                    background:config.kids[currentKid].sport===s.id?`${config.kids[currentKid].color}08`:"white",
+                    cursor:"pointer",fontSize:13,fontWeight:600,
+                    color:config.kids[currentKid].sport===s.id?config.kids[currentKid].color:"#888",
+                    fontFamily:"'DM Sans',sans-serif",
+                  }}>{s.emoji} {s.label}</button>
+                ))}
+              </div>
+            </div>
+
+            {config.kids[currentKid].sport&&config.kids[currentKid].sport!=="ninguno"&&(
+              <div style={{marginBottom:14}}>
+                <label style={{fontSize:13,fontWeight:600,color:"#555",marginBottom:8,display:"block"}}>¿Qué días entrena?</label>
+                <div style={{display:"flex",gap:6}}>
+                  {DIAS_S.map((d,i)=>(
+                    <button key={i} onClick={()=>toggleTrainDay(currentKid,i)} style={{
+                      flex:1,padding:"10px 4px",borderRadius:10,
+                      border:config.kids[currentKid].trainDays.includes(i)?`2px solid ${config.kids[currentKid].color}`:"2px solid #eee",
+                      background:config.kids[currentKid].trainDays.includes(i)?config.kids[currentKid].color:"white",
+                      color:config.kids[currentKid].trainDays.includes(i)?"white":"#888",
+                      fontSize:13,fontWeight:600,cursor:"pointer",fontFamily:"'DM Sans',sans-serif",
+                    }}>{d}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div style={{marginBottom:20}}>
+              <label style={{fontSize:13,fontWeight:600,color:"#555",marginBottom:4,display:"block"}}>¿Toma alguna medicación diaria? (opcional)</label>
+              <input value={config.kids[currentKid].medication} onChange={e=>updateKid(currentKid,"medication",e.target.value)} placeholder="Ej: Montelukast, nada..." style={S.inp}/>
+            </div>
+
+            <div style={{display:"flex",gap:8}}>
+              <button onClick={()=>{if(currentKid>0)setCurrentKid(currentKid-1);else setStep(2);}} style={S.btnSec}>← Atrás</button>
+              <button onClick={()=>{
+                if(!config.kids[currentKid].name.trim())return;
+                if(currentKid<config.kids.length-1){setCurrentKid(currentKid+1);}
+                else{setCurrentKid(0);setStep(4);}
+              }} style={S.btn(config.kids[currentKid].color)}>
+                {currentKid<config.kids.length-1?"Siguiente jugador →":"Armar misiones →"}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ═══ STEP 4: MISIONES ═══ */}
+        {step===4&&config.kids[currentKid]&&(
+          <div>
+            <div style={S.card}>
+              <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4}}>
+                <span style={{fontSize:24}}>{config.kids[currentKid].sportEmoji||"⭐"}</span>
+                <h2 style={{...S.h2,margin:0}}>Misiones de {config.kids[currentKid].name}</h2>
+              </div>
+              <p style={S.sub}>Activá las que aplican, desactivá las que no, y agregá las tuyas.</p>
+
+              {config.kids.length>1&&(
+                <div style={{display:"flex",gap:6,marginBottom:16}}>
+                  {config.kids.map((k,i)=>(
+                    <button key={i} onClick={()=>setCurrentKid(i)} style={{
+                      flex:1,padding:"8px",borderRadius:10,
+                      border:currentKid===i?`2px solid ${k.color}`:"2px solid #eee",
+                      background:currentKid===i?`${k.color}10`:"white",
+                      fontSize:13,fontWeight:600,cursor:"pointer",color:currentKid===i?k.color:"#999",
+                      fontFamily:"'DM Sans',sans-serif",
+                    }}>{k.name||`Hijo ${i+1}`}</button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {[
+              {key:"manana",label:"☀️ Misiones de la Mañana",desc:"Antes de salir de casa"},
+              {key:"postcole",label:"🏠 Al volver del cole",desc:"Apenas llegan"},
+              {key:"deporte",label:"⚡ Deporte",desc:config.kids[currentKid].sport==="ninguno"?"No aplica":"Antes y después de entrenar"},
+              {key:"noche",label:"🌙 Antes de dormir",desc:"Rutina nocturna"},
+              {key:"casa",label:"🏡 Colaboración en casa",desc:"Aportar al equipo familiar"},
+              {key:"desafios",label:"🏆 Desafíos especiales",desc:"Habilidades nuevas — se desbloquean cuando dominan lo básico"},
+            ].map(cat=>{
+              if(cat.key==="deporte"&&config.kids[currentKid].sport==="ninguno")return null;
+              const missions=config.kids[currentKid].missions[cat.key]||[];
+              const activeCount=missions.filter(m=>m.on).length;
+              return(
+                <div key={cat.key} style={{...S.card,padding:16}}>
+                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
+                    <div>
+                      <div style={{...S.h3,fontSize:16,margin:0}}>{cat.label}</div>
+                      <div style={{fontSize:12,color:"#aaa"}}>{cat.desc}</div>
+                    </div>
+                    <span style={{fontSize:12,fontWeight:700,color:activeCount>0?C.green:"#ccc",background:activeCount>0?`${C.green}10`:"#f5f5f5",padding:"3px 10px",borderRadius:10}}>{activeCount} activas</span>
+                  </div>
+                  {missions.map(m=>(
+                    <MissionToggle key={m.id} mission={m} onChange={()=>toggleMission(currentKid,cat.key,m.id)}/>
+                  ))}
+                  <div style={{display:"flex",gap:6,marginTop:8}}>
+                    <input value={customCategory===cat.key?customMission:""} onFocus={()=>setCustomCategory(cat.key)} onChange={e=>{setCustomCategory(cat.key);setCustomMission(e.target.value);}} placeholder="+ Agregar misión propia..." style={{...S.inp,fontSize:14,padding:"10px 12px"}}/>
+                    <button onClick={()=>addCustomMission(currentKid,cat.key)} style={{padding:"10px 16px",borderRadius:10,border:"none",background:C.azul,color:"white",fontWeight:700,fontSize:13,cursor:"pointer",fontFamily:"'DM Sans',sans-serif",whiteSpace:"nowrap"}}>+</button>
+                  </div>
+                </div>
+              );
+            })}
+
+            {config.kids[currentKid].medication&&(
+              <div style={{...S.card,borderLeft:`4px solid ${C.rojo}`,padding:16}}>
+                <div style={{fontSize:14,fontWeight:700,color:C.rojo,marginBottom:4}}>💊 Medicación: {config.kids[currentKid].medication}</div>
+                <div style={{fontSize:13,color:"#888"}}>Esta misión se agrega automáticamente a la rutina nocturna y no se puede desactivar.</div>
+              </div>
+            )}
+
+            <div style={{display:"flex",gap:8,marginBottom:30}}>
+              <button onClick={()=>{if(currentKid>0)setCurrentKid(currentKid-1);else setStep(3);}} style={S.btnSec}>← Atrás</button>
+              <button onClick={()=>{
+                if(currentKid<config.kids.length-1){setCurrentKid(currentKid+1);}
+                else setStep(5);
+              }} style={S.btn(config.kids[currentKid].color)}>
+                {currentKid<config.kids.length-1?`Misiones de ${config.kids[currentKid+1]?.name||"siguiente"} →`:"Configurar premio →"}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ═══ STEP 5: PREMIO SEMANAL ═══ */}
+        {step===5&&(
+          <div style={S.card}>
+            <h2 style={S.h2}>💰 Premio semanal</h2>
+            <p style={S.sub}>¿Cuánto querés que gane cada hijo por semana si llega al rango <strong>Capitán</strong> (80-94%)?</p>
+
+            <div style={{marginBottom:16}}>
+              <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
+                <span style={{fontSize:14,fontWeight:600,color:"#555"}}>Premio base semanal</span>
+                <span style={{fontSize:20,fontWeight:900,color:C.gold,fontFamily:"'Playfair Display',serif"}}>${config.weeklyBase.toLocaleString("es-AR")}</span>
+              </div>
+              <input type="range" min={2000} max={50000} step={1000} value={config.weeklyBase} onChange={e=>updateConfig("weeklyBase",+e.target.value)} style={{width:"100%",accentColor:C.gold,height:28}}/>
+              <div style={{display:"flex",justifyContent:"space-between",fontSize:11,color:"#bbb"}}><span>$2.000</span><span>$50.000</span></div>
+            </div>
+
+            <div style={{background:"#f8f8f8",borderRadius:14,padding:16,marginBottom:20}}>
+              <div style={{fontSize:13,fontWeight:700,color:C.azul,marginBottom:10}}>Así quedan los rangos:</div>
+              {RANGOS.map((r,i)=>{
+                const amt=Math.round(config.weeklyBase*r.m);
+                return(
+                  <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"8px 0",borderBottom:i<RANGOS.length-1?"1px solid #eee":"none"}}>
+                    <div style={{display:"flex",alignItems:"center",gap:8}}>
+                      <span style={{fontSize:16}}>{r.e}</span>
+                      <div>
+                        <div style={{fontSize:14,fontWeight:700,color:C.azul}}>{r.l}</div>
+                        <div style={{fontSize:11,color:"#aaa"}}>{r.min}–{r.max}%</div>
+                      </div>
+                    </div>
+                    <span style={{fontSize:16,fontWeight:800,color:i===3?C.gold:i===4?C.azul:"#999",fontFamily:"'Playfair Display',serif"}}>${amt.toLocaleString("es-AR")}</span>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div style={{display:"flex",gap:8}}>
+              <button onClick={()=>{setCurrentKid(config.kids.length-1);setStep(4);}} style={S.btnSec}>← Atrás</button>
+              <button onClick={()=>setStep(6)} style={S.btn(C.gold)}>Siguiente →</button>
+            </div>
+          </div>
+        )}
+
+        {/* ═══ STEP 6: RESUMEN ═══ */}
+        {step===6&&(
+          <div style={S.card}>
+            <h2 style={S.h2}>Así queda tu equipo</h2>
+            <p style={S.sub}>Revisá que esté todo bien antes de arrancar.</p>
+
+            <div style={{background:`linear-gradient(135deg,${C.azul},${C.rojo})`,borderRadius:16,padding:20,color:"white",marginBottom:16}}>
+              <div style={{fontSize:13,opacity:0.7}}>Familia</div>
+              <div style={{fontSize:24,fontWeight:900,fontFamily:"'Playfair Display',serif"}}>{config.familyName||config.parentName}</div>
+              <div style={{fontSize:13,opacity:0.7,marginTop:4}}>
+                DT: {config.parentName}{config.hasPartner&&config.partnerName?` y ${config.partnerName}`:""}
+              </div>
+            </div>
+
+            {config.kids.map((k,i)=>{
+              const totalMissions=Object.values(k.missions).reduce((s,arr)=>s+arr.filter(m=>m.on).length,0);
+              return(
+                <div key={i} style={{background:"#f8f8f8",borderRadius:14,padding:16,marginBottom:10,borderLeft:`4px solid ${k.color}`}}>
+                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                    <div>
+                      <div style={{fontWeight:700,fontSize:16,color:k.color}}>{k.sportEmoji} {k.name}</div>
+                      <div style={{fontSize:12,color:"#999"}}>{k.age} años · {k.sport||"sin deporte"} · Entrena {k.trainDays.map(d=>DIAS_S[d]).join(", ")||"—"}</div>
+                    </div>
+                    <div style={{textAlign:"right"}}>
+                      <div style={{fontSize:18,fontWeight:900,color:k.color,fontFamily:"'Playfair Display',serif"}}>{totalMissions}</div>
+                      <div style={{fontSize:10,color:"#aaa"}}>misiones</div>
+                    </div>
+                  </div>
+                  {k.medication&&<div style={{fontSize:12,color:C.rojo,fontWeight:600,marginTop:4}}>💊 {k.medication}</div>}
+                </div>
+              );
+            })}
+
+            <div style={{background:"#f8f8f8",borderRadius:14,padding:16,marginBottom:20}}>
+              <div style={{display:"flex",justifyContent:"space-between"}}>
+                <span style={{fontSize:14,color:"#555"}}>Premio base semanal</span>
+                <span style={{fontSize:16,fontWeight:800,color:C.gold,fontFamily:"'Playfair Display',serif"}}>${config.weeklyBase.toLocaleString("es-AR")}</span>
+              </div>
+              <div style={{display:"flex",justifyContent:"space-between",marginTop:6}}>
+                <span style={{fontSize:14,color:"#555"}}>PIN de papás</span>
+                <span style={{fontSize:16,fontWeight:800,color:C.azul,letterSpacing:4}}>{config.pin||"sin PIN"}</span>
+              </div>
+            </div>
+
+            <div style={{display:"flex",gap:8}}>
+              <button onClick={()=>setStep(5)} style={S.btnSec}>← Atrás</button>
+              <button onClick={finish} style={S.btn(C.azul)}>🏆 ¡Armar el equipo!</button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+</body>
+</html>
